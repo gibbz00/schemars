@@ -55,12 +55,12 @@ fn derive_json_schema(mut input: syn::DeriveInput, repr: bool) -> syn::Result<To
         .as_ref()
         .map(|path| {
             quote_spanned! {path.span()=>
-                use #path as schemars;
+                use #path as _schemars;
             }
         })
         .unwrap_or(quote! {
             #[allow(unused_extern_crates, clippy::useless_attribute)]
-            extern crate schemars;
+            extern crate schemars as _schemars;
         });
 
     let type_name = &cont.ident;
@@ -73,29 +73,29 @@ fn derive_json_schema(mut input: syn::DeriveInput, repr: bool) -> syn::Result<To
                 #crate_alias
 
                 #[automatically_derived]
-                impl #impl_generics schemars::JsonSchema for #type_name #ty_generics #where_clause {
+                impl #impl_generics _schemars::JsonSchema for #type_name #ty_generics #where_clause {
                     fn inline_schema() -> bool {
-                        <#ty as schemars::JsonSchema>::inline_schema()
+                        <#ty as _schemars::JsonSchema>::inline_schema()
                     }
 
-                    fn schema_name() -> schemars::_private::alloc::borrow::Cow<'static, str> {
-                        <#ty as schemars::JsonSchema>::schema_name()
+                    fn schema_name() -> _schemars::_private::alloc::borrow::Cow<'static, str> {
+                        <#ty as _schemars::JsonSchema>::schema_name()
                     }
 
-                    fn schema_id() -> schemars::_private::alloc::borrow::Cow<'static, str> {
-                        <#ty as schemars::JsonSchema>::schema_id()
+                    fn schema_id() -> _schemars::_private::alloc::borrow::Cow<'static, str> {
+                        <#ty as _schemars::JsonSchema>::schema_id()
                     }
 
-                    fn json_schema(#GENERATOR: &mut schemars::SchemaGenerator) -> schemars::Schema {
-                        <#ty as schemars::JsonSchema>::json_schema(#GENERATOR)
+                    fn json_schema(#GENERATOR: &mut _schemars::SchemaGenerator) -> _schemars::Schema {
+                        <#ty as _schemars::JsonSchema>::json_schema(#GENERATOR)
                     }
 
-                    fn _schemars_private_non_optional_json_schema(#GENERATOR: &mut schemars::SchemaGenerator) -> schemars::Schema {
-                        <#ty as schemars::JsonSchema>::_schemars_private_non_optional_json_schema(#GENERATOR)
+                    fn _schemars_private_non_optional_json_schema(#GENERATOR: &mut _schemars::SchemaGenerator) -> _schemars::Schema {
+                        <#ty as _schemars::JsonSchema>::_schemars_private_non_optional_json_schema(#GENERATOR)
                     }
 
                     fn _schemars_private_is_option() -> bool {
-                        <#ty as schemars::JsonSchema>::_schemars_private_is_option()
+                        <#ty as _schemars::JsonSchema>::_schemars_private_is_option()
                     }
                 };
             };
@@ -109,22 +109,22 @@ fn derive_json_schema(mut input: syn::DeriveInput, repr: bool) -> syn::Result<To
     // be const params in the rename format string
     let schema_name = if cont.attrs.rename_format_string.is_none() || !name.contains('{') {
         quote! {
-            schemars::_private::alloc::borrow::Cow::Borrowed(#name)
+            _schemars::_private::alloc::borrow::Cow::Borrowed(#name)
         }
     } else {
         let type_params = &cont.rename_type_params;
 
         quote! {
-            schemars::_private::alloc::borrow::Cow::Owned(schemars::_private::alloc::format!(
+            _schemars::_private::alloc::borrow::Cow::Owned(_schemars::_private::alloc::format!(
                     #name,
-                    #(#type_params=<#type_params as schemars::JsonSchema>::schema_name(),)*
+                    #(#type_params=<#type_params as _schemars::JsonSchema>::schema_name(),)*
             ))
         }
     };
 
     let schema_id = if const_params.is_empty() && cont.relevant_type_params.is_empty() {
         quote! {
-            schemars::_private::alloc::borrow::Cow::Borrowed(::core::concat!(
+            _schemars::_private::alloc::borrow::Cow::Borrowed(::core::concat!(
                 ::core::module_path!(),
                 "::",
                 #name
@@ -135,8 +135,8 @@ fn derive_json_schema(mut input: syn::DeriveInput, repr: bool) -> syn::Result<To
         let format_string_braces = vec!["{}"; const_params.len() + relevant_type_params.len()];
 
         quote! {
-            schemars::_private::alloc::borrow::Cow::Owned(
-                schemars::_private::alloc::format!(
+            _schemars::_private::alloc::borrow::Cow::Owned(
+                _schemars::_private::alloc::format!(
                     ::core::concat!(
                         ::core::module_path!(),
                         "::{}<",
@@ -145,7 +145,7 @@ fn derive_json_schema(mut input: syn::DeriveInput, repr: bool) -> syn::Result<To
                     ),
                     #name,
                     #(#const_params,)*
-                    #(schemars::_schemars_maybe_schema_id!(#relevant_type_params),)*
+                    #(_schemars::_schemars_maybe_schema_id!(#relevant_type_params),)*
                 )
             )
         }
@@ -165,16 +165,16 @@ fn derive_json_schema(mut input: syn::DeriveInput, repr: bool) -> syn::Result<To
 
             #[automatically_derived]
             #[allow(unused_braces)]
-            impl #impl_generics schemars::JsonSchema for #type_name #ty_generics #where_clause {
-                fn schema_name() -> schemars::_private::alloc::borrow::Cow<'static, str> {
+            impl #impl_generics _schemars::JsonSchema for #type_name #ty_generics #where_clause {
+                fn schema_name() -> _schemars::_private::alloc::borrow::Cow<'static, str> {
                     #schema_name
                 }
 
-                fn schema_id() -> schemars::_private::alloc::borrow::Cow<'static, str> {
+                fn schema_id() -> _schemars::_private::alloc::borrow::Cow<'static, str> {
                     #schema_id
                 }
 
-                fn json_schema(#GENERATOR: &mut schemars::SchemaGenerator) -> schemars::Schema {
+                fn json_schema(#GENERATOR: &mut _schemars::SchemaGenerator) -> _schemars::Schema {
                     #schema_expr
                 }
 
