@@ -45,7 +45,9 @@ pub struct FieldAttrs {
 pub struct ContainerAttrs {
     pub common: CommonAttrs,
     pub repr: Option<Type>,
-    pub crate_name: Option<Path>,
+    // Use `Ident` over `Path` to support the `$crate` metavariable when used in
+    // declarative macros.
+    pub crate_name: Option<Ident>,
     // The actual parsing of this is done in `get_rename_format_type_params()`,
     // because it depends on the type's generic params.
     pub rename_format_string: Option<LitStr>,

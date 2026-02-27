@@ -49,9 +49,9 @@ fn derive_json_schema(mut input: syn::DeriveInput, repr: bool) -> syn::Result<To
 
     let cont = Container::from_ast(&input)?;
 
-    let crate_alias = cont.attrs.crate_name.as_ref().map(|path| {
-        quote_spanned! {path.span()=>
-            use #path as schemars;
+    let crate_alias = cont.attrs.crate_name.as_ref().map(|ident| {
+        quote_spanned! {ident.span()=>
+            use #ident as schemars;
         }
     });
 
